@@ -1,8 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 project(CSP VERSION 2.1)
 
+# Shared on Linux by default. A project that adds libcsp as a subproject can set
+# CSP_BUILD_SHARED=OFF to link it statically, so its executable needs no libcsp.so at run time.
+option(CSP_BUILD_SHARED "Build libcsp as a shared library on Linux" ON)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  set(BUILD_SHARED_LIBS ON)
+  set(BUILD_SHARED_LIBS ${CSP_BUILD_SHARED})
 endif()
 
 add_library(csp)
@@ -192,7 +195,7 @@ endif()
 configure_file(csp_autoconfig.h.in include/csp/autoconfig.h)
 
 if(NOT CSP_ZEPHYR)
-  install(TARGETS csp LIBRARY COMPONENT runtime)
+  install(TARGETS csp LIBRARY COMPONENT runtime ARCHIVE COMPONENT runtime)
   install(DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/include/;${CMAKE_CURRENT_SOURCE_DIR}/include/;
     TYPE INCLUDE
     FILES_MATCHING PATTERN "*.h*"
